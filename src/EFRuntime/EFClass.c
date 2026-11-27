@@ -37,6 +37,8 @@
 #include <EmexFoundation/EFRuntime/EFAllocator.h>
 #include <EmexFoundation/EFString.h>
 
+#define EFCLASS_TABLE_GROW_CAPACITY 1024
+
 extern EFClassDefinitionNewest EFStringClass;
 extern EFClassDefinitionNewest EFNumberClass;
 extern EFClassDefinitionNewest EFURLClass;
@@ -57,17 +59,11 @@ static EFClass *efClassTable = NULL;
 static EFTypeID efClassNext = kEFTypeIDFileManager;
 static EFSize efClassCapacity = 0;
 
-static Boolean __EFClassTableExtendIfNeeded(void)
+static inline Boolean __EFClassTableExtendIfNeeded(void)
 {
-    if(pthread_mutex_trylock(&efClassLock) == 0)
-    {
-        pthread_mutex_unlock(&efClassLock);
-        return false;
-    }
-
     if(efClassTable == NULL)
     {
-        efClassTable = EFAllocatorAllocate(kEFAllocatorDefault, sizeof(EFClass) * 1024, 0);
+        efClassTable = EFAllocatorAllocate(kEFAllocatorDefault, sizeof(EFClass) * EFCLASS_TABLE_GROW_CAPACITY, 0);
         if(efClassTable == NULL)
         {
             return false;
@@ -92,7 +88,7 @@ static Boolean __EFClassTableExtendIfNeeded(void)
     }
     else if(efClassCapacity < efClassNext)
     {
-        void *newp = EFAllocatorReallocate(kEFAllocatorDefault, efClassTable, sizeof(EFClass) * (efClassCapacity + 1024), 0);
+        void *newp = EFAllocatorReallocate(kEFAllocatorDefault, efClassTable, sizeof(EFClass) * (efClassCapacity + EFCLASS_TABLE_GROW_CAPACITY), 0);
         if(newp == NULL)
         {
             return false;
