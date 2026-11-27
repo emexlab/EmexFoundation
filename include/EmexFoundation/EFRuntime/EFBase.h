@@ -139,7 +139,7 @@ typedef enum: UInt8 {
     kEFRootTypeStaticObject,
 } EFRootType;
 
-typedef enum: unsigned long {
+typedef enum: UInt64 {
     kEFTypeIDNone =                     0,
     kEFTypeIDString =                   1,
     kEFTypeIDNumber =                   2,

@@ -172,9 +172,8 @@ static EFClassDefinitionNewest *EFClassCopySafely(void *classDefinition)
             return newestClassDefinition;
         }
         default:
-            break;
+            return NULL;
     }
-    return NULL;
 }
 
 EFTypeID EFClassRegister(void *classDefinition)
