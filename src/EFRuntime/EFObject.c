@@ -83,8 +83,12 @@ Boolean EFEqual(EFObjectRef ref1,
         return class->equal(ref1, ref2);
     }
 
-    /* no handler == not equal */
-    return false;
+    /*
+     * if class has no equal handler then we shall treat
+     * it as the same, because it is the same class
+     * after all.
+     */
+    return true;
 }
 
 EFObjectRef EFRetain(EFObjectRef ref)
