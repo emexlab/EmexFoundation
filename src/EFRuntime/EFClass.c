@@ -113,11 +113,51 @@ EF_HIDDEN EFClass __EFClassGetByID(EFTypeID id)
     return class;
 }
 
-static EFClassDefinitionNewest *EFClassCopySafely(void *classDefinition)
+EF_HIDDEN UInt16 __EFClassDetectVersion(const void *classDefinition)
 {
-    EFClassStableHeader *header = (EFClassStableHeader*)classDefinition;
-    switch(header->version)
+    UInt16 version = 0;
+    memcpy(&version, classDefinition, sizeof(version));
+
+    if(version < 2 || version > EFCLASS_NEWEST_VERSION)
     {
+        return 1;
+    }
+
+#if UINTPTR_MAX > 0xFFFFFFFFu
+    uintptr_t firstWord = 0;
+    memcpy(&firstWord, classDefinition, sizeof(firstWord));
+    if(sizeof(EFTypeID) == 4 && (firstWord >> 32) != 0)
+    {
+        return 1;
+    }
+#endif /* UINTPTR_MAX > 0xFFFFFFFFu */
+
+    return version;
+}
+
+static EFClassDefinitionNewest *EFClassCopySafely(const void *classDefinition)
+{
+    switch(__EFClassDetectVersion(classDefinition))
+    {
+        case 1:
+        {
+            EFClassDefinitionV1 *classDefinitionV1 = (EFClassDefinitionV1*)classDefinition;
+            EFClassDefinitionNewest *newestClassDefinition = EFAllocatorAllocate(kEFAllocatorDefault, (EFSize)sizeof(EFClassDefinitionNewest), 0);
+            if(newestClassDefinition == NULL)
+            {
+                return NULL;
+            }
+
+            newestClassDefinition->header.name = EFStringCreateWithCString(kEFAllocatorDefault, classDefinitionV1->name, kEFStringEncodingUTF8);
+            newestClassDefinition->header.version = EFCLASS_NEWEST_VERSION;
+            newestClassDefinition->init = classDefinitionV1->init;
+            newestClassDefinition->deinit = classDefinitionV1->deinit;
+            newestClassDefinition->equal = classDefinitionV1->equal;
+            newestClassDefinition->hash = classDefinitionV1->hash;
+            newestClassDefinition->copyDescription = classDefinitionV1->copyDescription;
+
+            return newestClassDefinition;
+        }
         case 2:
         {
             EFClassDefinitionV2 *classDefinitionV2 = (EFClassDefinitionV2*)classDefinition;
@@ -176,7 +216,7 @@ static EFClassDefinitionNewest *EFClassCopySafely(void *classDefinition)
     }
 }
 
-EFTypeID EFClassRegister(void *classDefinition)
+EFTypeID EFClassRegister(const void *classDefinition)
 {
     assert(classDefinition != NULL);
     EFClassDefinitionNewest *classDefinitionCopy = (EFClassDefinitionNewest*)EFClassCopySafely(classDefinition);

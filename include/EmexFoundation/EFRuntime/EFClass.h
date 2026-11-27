@@ -38,6 +38,17 @@ typedef struct {
 
 /* changes after registration are meaningless */
 typedef struct {
+    const char *name;
+    EFTypeID typeID;
+
+    EFObjectInitCallback init;
+    EFObjectDeinitCallback deinit;
+    EFObjectEqualCallback equal;
+    EFObjectCopyDescriptionCallback copyDescription;
+    EFObjectHashCallback hash;
+} EFClassDefinitionV1;
+
+typedef struct {
     EFClassStableHeader header;
 
     /* shall not be there anymore in V3 */
@@ -51,7 +62,6 @@ typedef struct {
     EFObjectHashCallback hash;
 } EFClassDefinitionV2;
 
-/* changes after registration are meaningless */
 typedef struct {
     EFClassStableHeader header;
 
@@ -63,7 +73,6 @@ typedef struct {
     EFObjectHashCallback hash;
 } EFClassDefinitionV3;
 
-/* changes after registration are meaningless */
 typedef struct {
     EFClassStableHeader header;
 
@@ -77,9 +86,8 @@ typedef struct {
 } EFClassDefinitionV4;
 
 typedef EFClassDefinitionV4 EFClassDefinitionNewest;  /* bleeding edge could be unstable if many users from many platforms compile it */
-/* V1 lacked the version field sadly */
 typedef EFClassDefinitionV4 *EFClass;
 
-EF_EXTERN EFTypeID EFClassRegister(void *classDefinition);
+EF_EXTERN EFTypeID EFClassRegister(const void *classDefinition);
 
 #endif /* EFCLASS_H */
