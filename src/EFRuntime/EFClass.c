@@ -27,7 +27,7 @@
 #include <assert.h>
 #include <stdatomic.h>
 #include <pthread.h>
-#include <strings.h>
+#include <string.h>
 
 /* ----------------------------------------------------------------------
  *  EmexFoundation Headers
