@@ -61,7 +61,6 @@
 #define kEFEndianLittle 0
 #define kEFEndianBig    1
 
-#if defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && defined(__ORDER_BIG_ENDIAN__)
 #if defined(EF_ENDIAN_HAS_STDBIT_C23)
 
 #if __STDC_ENDIAN_NATIVE__ == __STDC_ENDIAN_LITTLE__
@@ -234,9 +233,7 @@ static inline UInt64 EFEndianBSwapN(UInt64 v,
             return EFEndianBSwap16((UInt16)v);
 
         case 3:
-            return ((v & 0x000000FFULL) << 16) |
-                   ((v & 0x0000FF00ULL))       |
-                   ((v & 0x00FF0000ULL) >> 16);
+            return EFEndianBSwap32((UInt32)v) >> 8;
 
         case 4:
             return EFEndianBSwap32((UInt32)v);
