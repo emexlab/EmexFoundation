@@ -56,6 +56,10 @@
 
 #endif
 
+#if !defined(EF_ENDIAN_HAS_STDBIT_C2Y)
+#include <string.h>
+#endif
+
 /* Byte order */
 
 /**
@@ -400,6 +404,290 @@ static inline UInt64 EFEndianBSwapN(const UInt64 v,
 /* Window operations */
 
 /**
+ * @brief Selects the largest supported chunk fitting in a window.
+ *
+ * Selects a chunk of 8, 4, 2 or 1 bytes, in descending order.
+ *
+ * @param remaining Number of bytes remaining in the window.
+ * @return Largest supported chunk not exceeding @p remaining.
+ *
+ * @pre @p remaining must be nonzero.
+ *
+ * @internal
+ */
+static inline EFSize EFEndianWindowChunkSize(const EFSize remaining)
+{
+    if(remaining >= 8)
+    {
+        return 8;
+    }
+
+    if(remaining >= 4)
+    {
+        return 4;
+    }
+
+    if(remaining >= 2)
+    {
+        return 2;
+    }
+
+    return 1;
+}
+
+/**
+ * @brief Loads a little-endian integer chunk.
+ *
+ * Supports chunk sizes of 1, 2, 4 and 8 bytes.
+ *
+ * @param p Pointer to the input bytes.
+ * @param n Number of bytes to load.
+ * @return The decoded integer, or zero for an unsupported size.
+ *
+ * @pre For supported sizes, @p p must reference at least @p n readable bytes.
+ *
+ * @note Does not require @p p to be naturally aligned.
+ *
+ * @internal
+ */
+static inline UInt64 EFEndianLoadChunkLE(const UInt8 *p,
+                                         const EFSize n)
+{
+    switch(n)
+    {
+        case 1:
+            return p[0];
+
+        case 2:
+        {
+#if defined(EF_ENDIAN_HAS_STDBIT_C2Y)
+            return (UInt64)stdc_load8_leu16((const unsigned char *)p);
+#else
+            UInt16 v;
+            memcpy(&v, p, sizeof(v));
+            return EFEndianLEToHost16(v);
+#endif
+        }
+
+        case 4:
+        {
+#if defined(EF_ENDIAN_HAS_STDBIT_C2Y)
+            return (UInt64)stdc_load8_leu32((const unsigned char *)p);
+#else
+            UInt32 v;
+            memcpy(&v, p, sizeof(v));
+            return EFEndianLEToHost32(v);
+#endif
+        }
+
+        case 8:
+        {
+#if defined(EF_ENDIAN_HAS_STDBIT_C2Y)
+            return (UInt64)stdc_load8_leu64((const unsigned char *)p);
+#else
+            UInt64 v;
+            memcpy(&v, p, sizeof(v));
+            return EFEndianLEToHost64(v);
+#endif
+        }
+
+        default:
+            return 0;
+    }
+}
+
+/**
+ * @brief Loads a big-endian integer chunk.
+ *
+ * Supports chunk sizes of 1, 2, 4 and 8 bytes.
+ *
+ * @param p Pointer to the input bytes.
+ * @param n Number of bytes to load.
+ * @return The decoded integer, or zero for an unsupported size.
+ *
+ * @pre For supported sizes, @p p must reference at least @p n readable bytes.
+ *
+ * @note Does not require @p p to be naturally aligned.
+ *
+ * @internal
+ */
+static inline UInt64 EFEndianLoadChunkBE(const UInt8 *p,
+                                         const EFSize n)
+{
+    switch(n)
+    {
+        case 1:
+            return p[0];
+
+        case 2:
+        {
+#if defined(EF_ENDIAN_HAS_STDBIT_C2Y)
+            return (UInt64)stdc_load8_beu16((const unsigned char *)p);
+#else
+            UInt16 v;
+            memcpy(&v, p, sizeof(v));
+            return EFEndianBEToHost16(v);
+#endif
+        }
+
+        case 4:
+        {
+#if defined(EF_ENDIAN_HAS_STDBIT_C2Y)
+            return (UInt64)stdc_load8_beu32((const unsigned char *)p);
+#else
+            UInt32 v;
+            memcpy(&v, p, sizeof(v));
+            return EFEndianBEToHost32(v);
+#endif
+        }
+
+        case 8:
+        {
+#if defined(EF_ENDIAN_HAS_STDBIT_C2Y)
+            return (UInt64)stdc_load8_beu64((const unsigned char *)p);
+#else
+            UInt64 v;
+            memcpy(&v, p, sizeof(v));
+            return EFEndianBEToHost64(v);
+#endif
+        }
+
+        default:
+            return 0;
+    }
+}
+
+/**
+ * @brief Stores a little-endian integer chunk.
+ *
+ * Writes the lowest @p n bytes of @p v in little-endian order.
+ * Supports chunk sizes of 1, 2, 4 and 8 bytes.
+ *
+ * @param p Destination buffer.
+ * @param v Integer to store.
+ * @param n Number of bytes to write.
+ *
+ * @pre For supported sizes, @p p must reference at least @p n writable bytes.
+ *
+ * @note Does not require @p p to be naturally aligned.
+ * @note Higher-order bytes of @p v are discarded.
+ *
+ * @internal
+ */
+static inline void EFEndianStoreChunkLE(UInt8 *p,
+                                        const UInt64 v,
+                                        const EFSize n)
+{
+    switch(n)
+    {
+        case 1:
+            p[0] = (UInt8)v;
+            return;
+
+        case 2:
+        {
+#if defined(EF_ENDIAN_HAS_STDBIT_C2Y)
+            stdc_store8_leu16((uint_least16_t)v, (unsigned char *)p);
+#else
+            const UInt16 chunk = EFEndianHostToLE16((UInt16)v);
+            memcpy(p, &chunk, sizeof(chunk));
+#endif
+            return;
+        }
+
+        case 4:
+        {
+#if defined(EF_ENDIAN_HAS_STDBIT_C2Y)
+            stdc_store8_leu32((uint_least32_t)v, (unsigned char *)p);
+#else
+            const UInt32 chunk = EFEndianHostToLE32((UInt32)v);
+            memcpy(p, &chunk, sizeof(chunk));
+#endif
+            return;
+        }
+
+        case 8:
+        {
+#if defined(EF_ENDIAN_HAS_STDBIT_C2Y)
+            stdc_store8_leu64((uint_least64_t)v, (unsigned char *)p);
+#else
+            const UInt64 chunk = EFEndianHostToLE64(v);
+            memcpy(p, &chunk, sizeof(chunk));
+#endif
+            return;
+        }
+
+        default:
+            return;
+    }
+}
+
+/**
+ * @brief Stores a big-endian integer chunk.
+ *
+ * Writes the lowest @p n bytes of @p v in big-endian order.
+ * Supports chunk sizes of 1, 2, 4 and 8 bytes.
+ *
+ * @param p Destination buffer.
+ * @param v Integer to store.
+ * @param n Number of bytes to write.
+ *
+ * @pre For supported sizes, @p p must reference at least @p n writable bytes.
+ *
+ * @note Does not require @p p to be naturally aligned.
+ * @note Higher-order bytes of @p v are discarded.
+ *
+ * @internal
+ */
+static inline void EFEndianStoreChunkBE(UInt8 *p,
+                                        const UInt64 v,
+                                        const EFSize n)
+{
+    switch(n)
+    {
+        case 1:
+            p[0] = (UInt8)v;
+            return;
+
+        case 2:
+        {
+#if defined(EF_ENDIAN_HAS_STDBIT_C2Y)
+            stdc_store8_beu16((uint_least16_t)v, (unsigned char *)p);
+#else
+            const UInt16 chunk = EFEndianHostToBE16((UInt16)v);
+            memcpy(p, &chunk, sizeof(chunk));
+#endif
+            return;
+        }
+
+        case 4:
+        {
+#if defined(EF_ENDIAN_HAS_STDBIT_C2Y)
+            stdc_store8_beu32((uint_least32_t)v, (unsigned char *)p);
+#else
+            const UInt32 chunk = EFEndianHostToBE32((UInt32)v);
+            memcpy(p, &chunk, sizeof(chunk));
+#endif
+            return;
+        }
+
+        case 8:
+        {
+#if defined(EF_ENDIAN_HAS_STDBIT_C2Y)
+            stdc_store8_beu64((uint_least64_t)v, (unsigned char *)p);
+#else
+            const UInt64 chunk = EFEndianHostToBE64(v);
+            memcpy(p, &chunk, sizeof(chunk));
+#endif
+            return;
+        }
+
+        default:
+            return;
+    }
+}
+
+/**
  * @brief Loads a variable-length little-endian integer.
  *
  * Interprets the input bytes as a little-endian unsigned integer.
@@ -426,31 +714,16 @@ static inline EFUInt128 EFEndianLoadWindowLE(const UInt8 *p,
         return 0;
     }
 
-#if defined(EF_ENDIAN_HAS_STDBIT_C2Y)
-    switch(n)
-    {
-        case 1:
-            return (EFUInt128)stdc_load8_leu8((const unsigned char *)p);
-
-        case 2:
-            return (EFUInt128)stdc_load8_leu16((const unsigned char *)p);
-
-        case 4:
-            return (EFUInt128)stdc_load8_leu32((const unsigned char *)p);
-
-        case 8:
-            return (EFUInt128)stdc_load8_leu64((const unsigned char *)p);
-
-        default:
-            break;
-    }
-#endif
-
     EFUInt128 v = 0;
 
-    for(EFSize i = 0; i < n; ++i)
+    for(EFSize offset = 0; offset < n;)
     {
-        v |= (EFUInt128)p[i] << (8 * i);
+        const EFSize chunk = EFEndianWindowChunkSize(n - offset);
+
+        v |= (EFUInt128)EFEndianLoadChunkLE(p + offset, chunk)
+             << (offset * 8);
+
+        offset += chunk;
     }
 
     return v;
@@ -482,33 +755,17 @@ static inline void EFEndianStoreWindowLE(UInt8 *p,
         return;
     }
 
-#if defined(EF_ENDIAN_HAS_STDBIT_C2Y)
-    switch(n)
+    for(EFSize offset = 0; offset < n;)
     {
-        case 1:
-            stdc_store8_leu8((uint_least8_t)v, (unsigned char *)p);
-            return;
+        const EFSize chunk = EFEndianWindowChunkSize(n - offset);
 
-        case 2:
-            stdc_store8_leu16((uint_least16_t)v, (unsigned char *)p);
-            return;
+        EFEndianStoreChunkLE(
+            p + offset,
+            (UInt64)(v >> (offset * 8)),
+            chunk
+        );
 
-        case 4:
-            stdc_store8_leu32((uint_least32_t)v, (unsigned char *)p);
-            return;
-
-        case 8:
-            stdc_store8_leu64((uint_least64_t)v, (unsigned char *)p);
-            return;
-
-        default:
-            break;
-    }
-#endif
-
-    for(EFSize i = 0; i < n; ++i)
-    {
-        p[i] = (UInt8)(v >> (8 * i));
+        offset += chunk;
     }
 }
 
@@ -539,31 +796,16 @@ static inline EFUInt128 EFEndianLoadWindowBE(const UInt8 *p,
         return 0;
     }
 
-#if defined(EF_ENDIAN_HAS_STDBIT_C2Y)
-    switch(n)
-    {
-        case 1:
-            return (EFUInt128)stdc_load8_beu8((const unsigned char *)p);
-
-        case 2:
-            return (EFUInt128)stdc_load8_beu16((const unsigned char *)p);
-
-        case 4:
-            return (EFUInt128)stdc_load8_beu32((const unsigned char *)p);
-
-        case 8:
-            return (EFUInt128)stdc_load8_beu64((const unsigned char *)p);
-
-        default:
-            break;
-    }
-#endif
-
     EFUInt128 v = 0;
 
-    for(EFSize i = 0; i < n; ++i)
+    for(EFSize offset = 0; offset < n;)
     {
-        v = (v << 8) | p[i];
+        const EFSize chunk = EFEndianWindowChunkSize(n - offset);
+
+        v = (v << (chunk * 8)) |
+            EFEndianLoadChunkBE(p + offset, chunk);
+
+        offset += chunk;
     }
 
     return v;
@@ -595,33 +837,19 @@ static inline void EFEndianStoreWindowBE(UInt8 *p,
         return;
     }
 
-#if defined(EF_ENDIAN_HAS_STDBIT_C2Y)
-    switch(n)
+    for(EFSize offset = 0; offset < n;)
     {
-        case 1:
-            stdc_store8_beu8((uint_least8_t)v, (unsigned char *)p);
-            return;
+        const EFSize remaining = n - offset;
+        const EFSize chunk = EFEndianWindowChunkSize(remaining);
+        const EFSize shift = (remaining - chunk) * 8;
 
-        case 2:
-            stdc_store8_beu16((uint_least16_t)v, (unsigned char *)p);
-            return;
+        EFEndianStoreChunkBE(
+            p + offset,
+            (UInt64)(v >> shift),
+            chunk
+        );
 
-        case 4:
-            stdc_store8_beu32((uint_least32_t)v, (unsigned char *)p);
-            return;
-
-        case 8:
-            stdc_store8_beu64((uint_least64_t)v, (unsigned char *)p);
-            return;
-
-        default:
-            break;
-    }
-#endif
-
-    for(EFSize i = 0; i < n; ++i)
-    {
-        p[n - i - 1] = (UInt8)(v >> (8 * i));
+        offset += chunk;
     }
 }
 
