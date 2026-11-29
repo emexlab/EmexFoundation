@@ -85,17 +85,29 @@ typedef UInt8 EFEndian;
 
 static inline UInt16 EFEndianBSwap16(UInt16 v)
 {
+#if defined(EF_ENDIAN_HAS_STDBIT_C2Y) && defined(UINT16_MAX)
+    return (UInt16)stdc_memreverse8u16((uint16_t)v);
+#else
     return __builtin_bswap16(v);
+#endif
 }
 
 static inline UInt32 EFEndianBSwap32(UInt32 v)
 {
+#if defined(EF_ENDIAN_HAS_STDBIT_C2Y) && defined(UINT32_MAX)
+    return (UInt32)stdc_memreverse8u32((uint32_t)v);
+#else
     return __builtin_bswap32(v);
+#endif
 }
 
 static inline UInt64 EFEndianBSwap64(UInt64 v)
 {
+#if defined(EF_ENDIAN_HAS_STDBIT_C2Y) && defined(UINT64_MAX)
+    return (UInt64)stdc_memreverse8u64((uint64_t)v);
+#else
     return __builtin_bswap64(v);
+#endif
 }
 
 /* Little-endian conversions */
