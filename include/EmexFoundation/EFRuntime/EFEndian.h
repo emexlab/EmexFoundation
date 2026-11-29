@@ -47,6 +47,25 @@
 
 #endif
 
+typedef UInt8 EFEndian;
+
+/* Byte swapping */
+
+static inline UInt16 EFEndianBSwap16(UInt16 v)
+{
+    return __builtin_bswap16(v);
+}
+
+static inline UInt32 EFEndianBSwap32(UInt32 v)
+{
+    return __builtin_bswap32(v);
+}
+
+static inline UInt64 EFEndianBSwap64(UInt64 v)
+{
+    return __builtin_bswap64(v);
+}
+
 #if kEFEndianHost == kEFEndianBig
 #define TO_HOST16(x) __builtin_bswap16(x)
 #define TO_HOST32(x) __builtin_bswap32(x)
@@ -57,7 +76,6 @@
 #define TO_HOST64(x) (x)
 #endif
 
-typedef UInt8 EFEndian;
 
 static inline UInt64 EFEndianBSwapN(UInt64 v,
                                     UInt8 num_bytes)
