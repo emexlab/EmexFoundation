@@ -27,10 +27,24 @@
 #define kEFEndianLittle 0
 #define kEFEndianBig    1
 
-#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ != __ORDER_LITTLE_ENDIAN__
-#define kEFEndianHost   kEFEndianBig
+#if defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && defined(__ORDER_BIG_ENDIAN__)
+
+#if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+#define kEFEndianHost kEFEndianLittle
+#elif __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+#define kEFEndianHost kEFEndianBig
 #else
-#define kEFEndianHost   kEFEndianLittle
+#error "Unsupported host byte order"
+#endif
+
+#elif defined(_WIN32)
+
+#define kEFEndianHost kEFEndianLittle
+
+#else
+
+#error "Unable to determine host byte order"
+
 #endif
 
 #if kEFEndianHost == kEFEndianBig
