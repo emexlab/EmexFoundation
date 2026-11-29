@@ -125,7 +125,7 @@ typedef UInt8 EFEndian;
  * @param v Value to reverse.
  * @return Value with its two bytes exchanged.
  */
-static inline UInt16 EFEndianBSwap16(UInt16 v)
+static inline UInt16 EFEndianBSwap16(const UInt16 v)
 {
 #if defined(EF_ENDIAN_HAS_STDBIT_C2Y) && defined(UINT16_MAX)
     return (UInt16)stdc_memreverse8u16((uint16_t)v);
@@ -140,7 +140,7 @@ static inline UInt16 EFEndianBSwap16(UInt16 v)
  * @param v Value to reverse.
  * @return Value with its four bytes exchanged.
  */
-static inline UInt32 EFEndianBSwap32(UInt32 v)
+static inline UInt32 EFEndianBSwap32(const UInt32 v)
 {
 #if defined(EF_ENDIAN_HAS_STDBIT_C2Y) && defined(UINT32_MAX)
     return (UInt32)stdc_memreverse8u32((uint32_t)v);
@@ -155,7 +155,7 @@ static inline UInt32 EFEndianBSwap32(UInt32 v)
  * @param v Value to reverse.
  * @return Value with its eight bytes exchanged.
  */
-static inline UInt64 EFEndianBSwap64(UInt64 v)
+static inline UInt64 EFEndianBSwap64(const UInt64 v)
 {
 #if defined(EF_ENDIAN_HAS_STDBIT_C2Y) && defined(UINT64_MAX)
     return (UInt64)stdc_memreverse8u64((uint64_t)v);
@@ -172,7 +172,7 @@ static inline UInt64 EFEndianBSwap64(UInt64 v)
  * @param v Little-endian value.
  * @return Equivalent value in host byte order.
  */
-static inline UInt16 EFEndianLEToHost16(UInt16 v)
+static inline UInt16 EFEndianLEToHost16(const UInt16 v)
 {
 #if kEFEndianHost == kEFEndianBig
     return EFEndianBSwap16(v);
@@ -187,7 +187,7 @@ static inline UInt16 EFEndianLEToHost16(UInt16 v)
  * @param v Little-endian value.
  * @return Equivalent value in host byte order.
  */
-static inline UInt32 EFEndianLEToHost32(UInt32 v)
+static inline UInt32 EFEndianLEToHost32(const UInt32 v)
 {
 #if kEFEndianHost == kEFEndianBig
     return EFEndianBSwap32(v);
@@ -202,7 +202,7 @@ static inline UInt32 EFEndianLEToHost32(UInt32 v)
  * @param v Little-endian value.
  * @return Equivalent value in host byte order.
  */
-static inline UInt64 EFEndianLEToHost64(UInt64 v)
+static inline UInt64 EFEndianLEToHost64(const UInt64 v)
 {
 #if kEFEndianHost == kEFEndianBig
     return EFEndianBSwap64(v);
@@ -217,7 +217,7 @@ static inline UInt64 EFEndianLEToHost64(UInt64 v)
  * @param v Host-order value.
  * @return Equivalent little-endian value.
  */
-static inline UInt16 EFEndianHostToLE16(UInt16 v)
+static inline UInt16 EFEndianHostToLE16(const UInt16 v)
 {
     return EFEndianLEToHost16(v);
 }
@@ -228,7 +228,7 @@ static inline UInt16 EFEndianHostToLE16(UInt16 v)
  * @param v Host-order value.
  * @return Equivalent little-endian value.
  */
-static inline UInt32 EFEndianHostToLE32(UInt32 v)
+static inline UInt32 EFEndianHostToLE32(const UInt32 v)
 {
     return EFEndianLEToHost32(v);
 }
@@ -239,7 +239,7 @@ static inline UInt32 EFEndianHostToLE32(UInt32 v)
  * @param v Host-order value.
  * @return Equivalent little-endian value.
  */
-static inline UInt64 EFEndianHostToLE64(UInt64 v)
+static inline UInt64 EFEndianHostToLE64(const UInt64 v)
 {
     return EFEndianLEToHost64(v);
 }
@@ -252,7 +252,7 @@ static inline UInt64 EFEndianHostToLE64(UInt64 v)
  * @param v Big-endian value.
  * @return Equivalent value in host byte order.
  */
-static inline UInt16 EFEndianBEToHost16(UInt16 v)
+static inline UInt16 EFEndianBEToHost16(const UInt16 v)
 {
 #if kEFEndianHost == kEFEndianLittle
     return EFEndianBSwap16(v);
@@ -267,7 +267,7 @@ static inline UInt16 EFEndianBEToHost16(UInt16 v)
  * @param v Big-endian value.
  * @return Equivalent value in host byte order.
  */
-static inline UInt32 EFEndianBEToHost32(UInt32 v)
+static inline UInt32 EFEndianBEToHost32(const UInt32 v)
 {
 #if kEFEndianHost == kEFEndianLittle
     return EFEndianBSwap32(v);
@@ -282,7 +282,7 @@ static inline UInt32 EFEndianBEToHost32(UInt32 v)
  * @param v Big-endian value.
  * @return Equivalent value in host byte order.
  */
-static inline UInt64 EFEndianBEToHost64(UInt64 v)
+static inline UInt64 EFEndianBEToHost64(const UInt64 v)
 {
 #if kEFEndianHost == kEFEndianLittle
     return EFEndianBSwap64(v);
@@ -297,7 +297,7 @@ static inline UInt64 EFEndianBEToHost64(UInt64 v)
  * @param v Host-order value.
  * @return Equivalent big-endian value.
  */
-static inline UInt16 EFEndianHostToBE16(UInt16 v)
+static inline UInt16 EFEndianHostToBE16(const UInt16 v)
 {
     return EFEndianBEToHost16(v);
 }
@@ -308,7 +308,7 @@ static inline UInt16 EFEndianHostToBE16(UInt16 v)
  * @param v Host-order value.
  * @return Equivalent big-endian value.
  */
-static inline UInt32 EFEndianHostToBE32(UInt32 v)
+static inline UInt32 EFEndianHostToBE32(const UInt32 v)
 {
     return EFEndianBEToHost32(v);
 }
@@ -319,7 +319,7 @@ static inline UInt32 EFEndianHostToBE32(UInt32 v)
  * @param v Host-order value.
  * @return Equivalent big-endian value.
  */
-static inline UInt64 EFEndianHostToBE64(UInt64 v)
+static inline UInt64 EFEndianHostToBE64(const UInt64 v)
 {
     return EFEndianBEToHost64(v);
 }
@@ -364,8 +364,8 @@ static inline UInt64 EFEndianHostToBE64(UInt64 v)
  *
  * @note A width of zero also produces zero.
  */
-static inline UInt64 EFEndianBSwapN(UInt64 v,
-                                    UInt8 num_bytes)
+static inline UInt64 EFEndianBSwapN(const UInt64 v,
+                                    const UInt8 num_bytes)
 {
     switch(num_bytes)
     {
@@ -419,7 +419,7 @@ static inline UInt64 EFEndianBSwapN(UInt64 v,
  *       a valid window containing only zero bytes.
  */
 static inline EFUInt128 EFEndianLoadWindowLE(const UInt8 *p,
-                                             EFSize n)
+                                             const EFSize n)
 {
     if(n > sizeof(EFUInt128))
     {
@@ -474,8 +474,8 @@ static inline EFUInt128 EFEndianLoadWindowLE(const UInt8 *p,
  *       If `n` exceeds `sizeof(EFUInt128)`, the destination is unchanged.
  */
 static inline void EFEndianStoreWindowLE(UInt8 *p,
-                                         EFUInt128 v,
-                                         EFSize n)
+                                         const EFUInt128 v,
+                                         const EFSize n)
 {
     if(n > sizeof(EFUInt128))
     {
@@ -532,7 +532,7 @@ static inline void EFEndianStoreWindowLE(UInt8 *p,
  *       a valid window containing only zero bytes.
  */
 static inline EFUInt128 EFEndianLoadWindowBE(const UInt8 *p,
-                                             EFSize n)
+                                             const EFSize n)
 {
     if(n > sizeof(EFUInt128))
     {
@@ -587,8 +587,8 @@ static inline EFUInt128 EFEndianLoadWindowBE(const UInt8 *p,
  *       If `n` exceeds `sizeof(EFUInt128)`, the destination is unchanged.
  */
 static inline void EFEndianStoreWindowBE(UInt8 *p,
-                                         EFUInt128 v,
-                                         EFSize n)
+                                         const EFUInt128 v,
+                                         const EFSize n)
 {
     if(n > sizeof(EFUInt128))
     {
