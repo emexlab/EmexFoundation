@@ -66,16 +66,99 @@ static inline UInt64 EFEndianBSwap64(UInt64 v)
     return __builtin_bswap64(v);
 }
 
-#if kEFEndianHost == kEFEndianBig
-#define TO_HOST16(x) __builtin_bswap16(x)
-#define TO_HOST32(x) __builtin_bswap32(x)
-#define TO_HOST64(x) __builtin_bswap64(x)
-#else
-#define TO_HOST16(x) (x)
-#define TO_HOST32(x) (x)
-#define TO_HOST64(x) (x)
-#endif
+/* Little-endian conversions */
 
+static inline UInt16 EFEndianLEToHost16(UInt16 v)
+{
+#if kEFEndianHost == kEFEndianBig
+    return EFEndianBSwap16(v);
+#else
+    return v;
+#endif
+}
+
+static inline UInt32 EFEndianLEToHost32(UInt32 v)
+{
+#if kEFEndianHost == kEFEndianBig
+    return EFEndianBSwap32(v);
+#else
+    return v;
+#endif
+}
+
+static inline UInt64 EFEndianLEToHost64(UInt64 v)
+{
+#if kEFEndianHost == kEFEndianBig
+    return EFEndianBSwap64(v);
+#else
+    return v;
+#endif
+}
+
+static inline UInt16 EFEndianHostToLE16(UInt16 v)
+{
+    return EFEndianLEToHost16(v);
+}
+
+static inline UInt32 EFEndianHostToLE32(UInt32 v)
+{
+    return EFEndianLEToHost32(v);
+}
+
+static inline UInt64 EFEndianHostToLE64(UInt64 v)
+{
+    return EFEndianLEToHost64(v);
+}
+
+/* Big-endian conversions */
+
+static inline UInt16 EFEndianBEToHost16(UInt16 v)
+{
+#if kEFEndianHost == kEFEndianLittle
+    return EFEndianBSwap16(v);
+#else
+    return v;
+#endif
+}
+
+static inline UInt32 EFEndianBEToHost32(UInt32 v)
+{
+#if kEFEndianHost == kEFEndianLittle
+    return EFEndianBSwap32(v);
+#else
+    return v;
+#endif
+}
+
+static inline UInt64 EFEndianBEToHost64(UInt64 v)
+{
+#if kEFEndianHost == kEFEndianLittle
+    return EFEndianBSwap64(v);
+#else
+    return v;
+#endif
+}
+
+static inline UInt16 EFEndianHostToBE16(UInt16 v)
+{
+    return EFEndianBEToHost16(v);
+}
+
+static inline UInt32 EFEndianHostToBE32(UInt32 v)
+{
+    return EFEndianBEToHost32(v);
+}
+
+static inline UInt64 EFEndianHostToBE64(UInt64 v)
+{
+    return EFEndianBEToHost64(v);
+}
+
+/* Compatibility */
+
+#define TO_HOST16(x) EFEndianLEToHost16(x)
+#define TO_HOST32(x) EFEndianLEToHost32(x)
+#define TO_HOST64(x) EFEndianLEToHost64(x)
 
 static inline UInt64 EFEndianBSwapN(UInt64 v,
                                    UInt8 num_bytes)
