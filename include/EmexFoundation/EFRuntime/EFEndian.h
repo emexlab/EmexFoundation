@@ -22,7 +22,39 @@
 #ifndef EFENDIAN_H
 #define EFENDIAN_H
 
+#include <limits.h>
+#include <stdint.h>
+
 #include <EmexFoundation/EFRuntime/EFBase.h>
+
+/* <stdbit.h> is optional for older standard libraries. */
+
+#if defined(__has_include)
+#if __has_include(<stdbit.h>)
+#include <stdbit.h>
+#endif
+#elif defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L
+#include <stdbit.h>
+#endif
+
+/* C23 <stdbit.h>. */
+
+#if defined(__STDC_VERSION_STDBIT_H__) && \
+    __STDC_VERSION_STDBIT_H__ >= 202311L
+
+#define EF_ENDIAN_HAS_STDBIT_C23 1
+
+#endif
+
+/* C2y <stdbit.h>. */
+
+#if defined(EF_ENDIAN_HAS_STDBIT_C23) && \
+    __STDC_VERSION_STDBIT_H__ > 202311L && \
+    CHAR_BIT == 8
+
+#define EF_ENDIAN_HAS_STDBIT_C2Y 1
+
+#endif
 
 #define kEFEndianLittle 0
 #define kEFEndianBig    1
@@ -260,5 +292,8 @@ static inline void EFEndianStoreWindowBE(UInt8 *p,
         p[n - i - 1] = (UInt8)(v >> (8 * i));
     }
 }
+
+#undef EF_ENDIAN_HAS_STDBIT_C23
+#undef EF_ENDIAN_HAS_STDBIT_C2Y
 
 #endif /* EFENDIAN_H */
