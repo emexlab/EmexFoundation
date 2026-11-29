@@ -247,9 +247,29 @@ static inline EFUInt128 EFEndianLoadWindowLE(const UInt8 *p,
         return 0;
     }
 
+#if defined(EF_ENDIAN_HAS_STDBIT_C2Y)
+    switch(n)
+    {
+        case 1:
+            return (EFUInt128)stdc_load8_leu8((const unsigned char *)p);
+
+        case 2:
+            return (EFUInt128)stdc_load8_leu16((const unsigned char *)p);
+
+        case 4:
+            return (EFUInt128)stdc_load8_leu32((const unsigned char *)p);
+
+        case 8:
+            return (EFUInt128)stdc_load8_leu64((const unsigned char *)p);
+
+        default:
+            break;
+    }
+#endif
+
     EFUInt128 v = 0;
 
-    for(EFSize i = 0; i < n; i++)
+    for(EFSize i = 0; i < n; ++i)
     {
         v |= (EFUInt128)p[i] << (8 * i);
     }
@@ -266,7 +286,31 @@ static inline void EFEndianStoreWindowLE(UInt8 *p,
         return;
     }
 
-    for(EFSize i = 0; i < n; i++)
+#if defined(EF_ENDIAN_HAS_STDBIT_C2Y)
+    switch(n)
+    {
+        case 1:
+            stdc_store8_leu8((uint_least8_t)v, (unsigned char *)p);
+            return;
+
+        case 2:
+            stdc_store8_leu16((uint_least16_t)v, (unsigned char *)p);
+            return;
+
+        case 4:
+            stdc_store8_leu32((uint_least32_t)v, (unsigned char *)p);
+            return;
+
+        case 8:
+            stdc_store8_leu64((uint_least64_t)v, (unsigned char *)p);
+            return;
+
+        default:
+            break;
+    }
+#endif
+
+    for(EFSize i = 0; i < n; ++i)
     {
         p[i] = (UInt8)(v >> (8 * i));
     }
