@@ -78,18 +78,37 @@ static inline UInt64 EFEndianBSwap64(UInt64 v)
 
 
 static inline UInt64 EFEndianBSwapN(UInt64 v,
-                                    UInt8 num_bytes)
+                                   UInt8 num_bytes)
 {
     switch(num_bytes)
     {
-        case 2: return __builtin_bswap16((UInt16)v);
-        case 3: return ((v >> 16) & 0xFF) | (v & 0xFF00) | ((v & 0xFF) << 16);
-        case 4: return __builtin_bswap32((UInt32)v);
+        case 0:
+            return 0;
+
+        case 1:
+            return v & 0xFF;
+
+        case 2:
+            return EFEndianBSwap16((UInt16)v);
+
+        case 3:
+            return ((v & 0x000000FFULL) << 16) |
+                   ((v & 0x0000FF00ULL))      |
+                   ((v & 0x00FF0000ULL) >> 16);
+
+        case 4:
+            return EFEndianBSwap32((UInt32)v);
+
         case 5:
         case 6:
         case 7:
-        case 8: return __builtin_bswap64(v) >> ((8 - num_bytes) * 8);
-        default: return v;
+            return EFEndianBSwap64(v) >> ((8 - num_bytes) * 8);
+
+        case 8:
+            return EFEndianBSwap64(v);
+
+        default:
+            return v;
     }
 }
 
