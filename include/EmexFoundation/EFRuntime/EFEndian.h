@@ -115,11 +115,18 @@ static inline UInt64 EFEndianBSwapN(UInt64 v,
 static inline EFUInt128 EFEndianLoadWindowLE(const UInt8 *p,
                                              EFSize n)
 {
+    if(n > sizeof(EFUInt128))
+    {
+        return 0;
+    }
+
     EFUInt128 v = 0;
+
     for(EFSize i = 0; i < n; i++)
     {
         v |= (EFUInt128)p[i] << (8 * i);
     }
+
     return v;
 }
 
@@ -127,6 +134,11 @@ static inline void EFEndianStoreWindowLE(UInt8 *p,
                                          EFUInt128 v,
                                          EFSize n)
 {
+    if(n > sizeof(EFUInt128))
+    {
+        return;
+    }
+
     for(EFSize i = 0; i < n; i++)
     {
         p[i] = (UInt8)(v >> (8 * i));
