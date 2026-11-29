@@ -176,7 +176,7 @@ static inline UInt64 EFEndianBSwapN(UInt64 v,
 
         case 3:
             return ((v & 0x000000FFULL) << 16) |
-                   ((v & 0x0000FF00ULL))      |
+                   ((v & 0x0000FF00ULL))       |
                    ((v & 0x00FF0000ULL) >> 16);
 
         case 4:
@@ -191,7 +191,7 @@ static inline UInt64 EFEndianBSwapN(UInt64 v,
             return EFEndianBSwap64(v);
 
         default:
-            return v;
+            return 0;
     }
 }
 
