@@ -58,13 +58,26 @@
 
 /* Byte order */
 
+/**
+ * @brief Identifies little-endian byte order.
+ */
 #define kEFEndianLittle 0
-#define kEFEndianBig    1
 
-#if defined(EF_ENDIAN_HAS_STDBIT_C23) && \
-    defined(__STDC_ENDIAN_NATIVE__) && \
-    defined(__STDC_ENDIAN_LITTLE__) && \
-    defined(__STDC_ENDIAN_BIG__)
+/**
+ * @brief Identifies big-endian byte order.
+ */
+#define kEFEndianBig 1
+
+/**
+ * @brief Identifies the host's native byte order.
+ *
+ * Determined at compile time using C23 `<stdbit.h>` when available,
+ * otherwise using compiler-provided byte-order macros.
+ *
+ * @note Compilation fails if the host byte order cannot be determined
+ *       or is unsupported.
+ */
+#if defined(EF_ENDIAN_HAS_STDBIT_C23)
 
 #if __STDC_ENDIAN_NATIVE__ == __STDC_ENDIAN_LITTLE__
 #define kEFEndianHost kEFEndianLittle
@@ -96,10 +109,22 @@
 
 #endif
 
+/**
+ * @brief Represents a byte-order identifier.
+ *
+ * Values are provided by `kEFEndianLittle`, `kEFEndianBig`
+ * and `kEFEndianHost`.
+ */
 typedef UInt8 EFEndian;
 
 /* Byte swapping */
 
+/**
+ * @brief Reverses the byte order of a 16-bit integer.
+ *
+ * @param v Value to reverse.
+ * @return Value with its two bytes exchanged.
+ */
 static inline UInt16 EFEndianBSwap16(UInt16 v)
 {
 #if defined(EF_ENDIAN_HAS_STDBIT_C2Y) && defined(UINT16_MAX)
@@ -109,6 +134,12 @@ static inline UInt16 EFEndianBSwap16(UInt16 v)
 #endif
 }
 
+/**
+ * @brief Reverses the byte order of a 32-bit integer.
+ *
+ * @param v Value to reverse.
+ * @return Value with its four bytes exchanged.
+ */
 static inline UInt32 EFEndianBSwap32(UInt32 v)
 {
 #if defined(EF_ENDIAN_HAS_STDBIT_C2Y) && defined(UINT32_MAX)
@@ -118,6 +149,12 @@ static inline UInt32 EFEndianBSwap32(UInt32 v)
 #endif
 }
 
+/**
+ * @brief Reverses the byte order of a 64-bit integer.
+ *
+ * @param v Value to reverse.
+ * @return Value with its eight bytes exchanged.
+ */
 static inline UInt64 EFEndianBSwap64(UInt64 v)
 {
 #if defined(EF_ENDIAN_HAS_STDBIT_C2Y) && defined(UINT64_MAX)
@@ -129,6 +166,12 @@ static inline UInt64 EFEndianBSwap64(UInt64 v)
 
 /* Little-endian conversions */
 
+/**
+ * @brief Converts a 16-bit little-endian value to host byte order.
+ *
+ * @param v Little-endian value.
+ * @return Equivalent value in host byte order.
+ */
 static inline UInt16 EFEndianLEToHost16(UInt16 v)
 {
 #if kEFEndianHost == kEFEndianBig
@@ -138,6 +181,12 @@ static inline UInt16 EFEndianLEToHost16(UInt16 v)
 #endif
 }
 
+/**
+ * @brief Converts a 32-bit little-endian value to host byte order.
+ *
+ * @param v Little-endian value.
+ * @return Equivalent value in host byte order.
+ */
 static inline UInt32 EFEndianLEToHost32(UInt32 v)
 {
 #if kEFEndianHost == kEFEndianBig
@@ -147,6 +196,12 @@ static inline UInt32 EFEndianLEToHost32(UInt32 v)
 #endif
 }
 
+/**
+ * @brief Converts a 64-bit little-endian value to host byte order.
+ *
+ * @param v Little-endian value.
+ * @return Equivalent value in host byte order.
+ */
 static inline UInt64 EFEndianLEToHost64(UInt64 v)
 {
 #if kEFEndianHost == kEFEndianBig
@@ -156,16 +211,34 @@ static inline UInt64 EFEndianLEToHost64(UInt64 v)
 #endif
 }
 
+/**
+ * @brief Converts a 16-bit host-order value to little-endian.
+ *
+ * @param v Host-order value.
+ * @return Equivalent little-endian value.
+ */
 static inline UInt16 EFEndianHostToLE16(UInt16 v)
 {
     return EFEndianLEToHost16(v);
 }
 
+/**
+ * @brief Converts a 32-bit host-order value to little-endian.
+ *
+ * @param v Host-order value.
+ * @return Equivalent little-endian value.
+ */
 static inline UInt32 EFEndianHostToLE32(UInt32 v)
 {
     return EFEndianLEToHost32(v);
 }
 
+/**
+ * @brief Converts a 64-bit host-order value to little-endian.
+ *
+ * @param v Host-order value.
+ * @return Equivalent little-endian value.
+ */
 static inline UInt64 EFEndianHostToLE64(UInt64 v)
 {
     return EFEndianLEToHost64(v);
@@ -173,6 +246,12 @@ static inline UInt64 EFEndianHostToLE64(UInt64 v)
 
 /* Big-endian conversions */
 
+/**
+ * @brief Converts a 16-bit big-endian value to host byte order.
+ *
+ * @param v Big-endian value.
+ * @return Equivalent value in host byte order.
+ */
 static inline UInt16 EFEndianBEToHost16(UInt16 v)
 {
 #if kEFEndianHost == kEFEndianLittle
@@ -182,6 +261,12 @@ static inline UInt16 EFEndianBEToHost16(UInt16 v)
 #endif
 }
 
+/**
+ * @brief Converts a 32-bit big-endian value to host byte order.
+ *
+ * @param v Big-endian value.
+ * @return Equivalent value in host byte order.
+ */
 static inline UInt32 EFEndianBEToHost32(UInt32 v)
 {
 #if kEFEndianHost == kEFEndianLittle
@@ -191,6 +276,12 @@ static inline UInt32 EFEndianBEToHost32(UInt32 v)
 #endif
 }
 
+/**
+ * @brief Converts a 64-bit big-endian value to host byte order.
+ *
+ * @param v Big-endian value.
+ * @return Equivalent value in host byte order.
+ */
 static inline UInt64 EFEndianBEToHost64(UInt64 v)
 {
 #if kEFEndianHost == kEFEndianLittle
@@ -200,16 +291,34 @@ static inline UInt64 EFEndianBEToHost64(UInt64 v)
 #endif
 }
 
+/**
+ * @brief Converts a 16-bit host-order value to big-endian.
+ *
+ * @param v Host-order value.
+ * @return Equivalent big-endian value.
+ */
 static inline UInt16 EFEndianHostToBE16(UInt16 v)
 {
     return EFEndianBEToHost16(v);
 }
 
+/**
+ * @brief Converts a 32-bit host-order value to big-endian.
+ *
+ * @param v Host-order value.
+ * @return Equivalent big-endian value.
+ */
 static inline UInt32 EFEndianHostToBE32(UInt32 v)
 {
     return EFEndianBEToHost32(v);
 }
 
+/**
+ * @brief Converts a 64-bit host-order value to big-endian.
+ *
+ * @param v Host-order value.
+ * @return Equivalent big-endian value.
+ */
 static inline UInt64 EFEndianHostToBE64(UInt64 v)
 {
     return EFEndianBEToHost64(v);
@@ -217,12 +326,46 @@ static inline UInt64 EFEndianHostToBE64(UInt64 v)
 
 /* Compatibility */
 
+/**
+ * @brief Converts a 16-bit little-endian value to host byte order.
+ *
+ * @param x Value to convert.
+ * @see EFEndianLEToHost16
+ */
 #define TO_HOST16(x) EFEndianLEToHost16(x)
+
+/**
+ * @brief Converts a 32-bit little-endian value to host byte order.
+ *
+ * @param x Value to convert.
+ * @see EFEndianLEToHost32
+ */
 #define TO_HOST32(x) EFEndianLEToHost32(x)
+
+/**
+ * @brief Converts a 64-bit little-endian value to host byte order.
+ *
+ * @param x Value to convert.
+ * @see EFEndianLEToHost64
+ */
 #define TO_HOST64(x) EFEndianLEToHost64(x)
 
+/**
+ * @brief Reverses a variable-width integer's byte order.
+ *
+ * Reverses the lowest `num_bytes` bytes of `v`. Bytes outside the
+ * selected width are discarded.
+ *
+ * @param v         Value whose lowest bytes are to be reversed.
+ * @param num_bytes Number of bytes to reverse, from 0 to 8.
+ *
+ * @return The reversed value in the lowest `num_bytes` bytes.
+ *         Returns zero when `num_bytes` is outside [0, 8].
+ *
+ * @note A width of zero also produces zero.
+ */
 static inline UInt64 EFEndianBSwapN(UInt64 v,
-                                   UInt8 num_bytes)
+                                    UInt8 num_bytes)
 {
     switch(num_bytes)
     {
@@ -254,6 +397,27 @@ static inline UInt64 EFEndianBSwapN(UInt64 v,
     }
 }
 
+/* Window operations */
+
+/**
+ * @brief Loads a variable-length little-endian integer.
+ *
+ * Interprets the input bytes as a little-endian unsigned integer.
+ * Supports windows of up to `sizeof(EFUInt128)` bytes.
+ *
+ * @param p Pointer to the input bytes.
+ * @param n Number of bytes to read.
+ *
+ * @return The decoded integer, or zero when `n` exceeds the supported
+ *         window size.
+ *
+ * @pre When `n` is nonzero and within the supported size, `p` must
+ *      reference at least `n` readable bytes.
+ *
+ * @note A zero-length window returns zero without accessing `p`.
+ *       The return value cannot distinguish an invalid length from
+ *       a valid window containing only zero bytes.
+ */
 static inline EFUInt128 EFEndianLoadWindowLE(const UInt8 *p,
                                              EFSize n)
 {
@@ -292,6 +456,23 @@ static inline EFUInt128 EFEndianLoadWindowLE(const UInt8 *p,
     return v;
 }
 
+/**
+ * @brief Stores a variable-length little-endian integer.
+ *
+ * Writes the lowest `n` bytes of `v` to the destination in
+ * little-endian order. Higher-order bytes are discarded when
+ * the destination is smaller than the integer.
+ *
+ * @param p Destination buffer.
+ * @param v Integer to store.
+ * @param n Number of bytes to write.
+ *
+ * @pre When `n` is nonzero and within the supported size, `p` must
+ *      reference at least `n` writable bytes.
+ *
+ * @note A zero-length window performs no writes.
+ *       If `n` exceeds `sizeof(EFUInt128)`, the destination is unchanged.
+ */
 static inline void EFEndianStoreWindowLE(UInt8 *p,
                                          EFUInt128 v,
                                          EFSize n)
@@ -331,6 +512,25 @@ static inline void EFEndianStoreWindowLE(UInt8 *p,
     }
 }
 
+/**
+ * @brief Loads a variable-length big-endian integer.
+ *
+ * Interprets the input bytes as a big-endian unsigned integer.
+ * Supports windows of up to `sizeof(EFUInt128)` bytes.
+ *
+ * @param p Pointer to the input bytes.
+ * @param n Number of bytes to read.
+ *
+ * @return The decoded integer, or zero when `n` exceeds the supported
+ *         window size.
+ *
+ * @pre When `n` is nonzero and within the supported size, `p` must
+ *      reference at least `n` readable bytes.
+ *
+ * @note A zero-length window returns zero without accessing `p`.
+ *       The return value cannot distinguish an invalid length from
+ *       a valid window containing only zero bytes.
+ */
 static inline EFUInt128 EFEndianLoadWindowBE(const UInt8 *p,
                                              EFSize n)
 {
@@ -369,6 +569,23 @@ static inline EFUInt128 EFEndianLoadWindowBE(const UInt8 *p,
     return v;
 }
 
+/**
+ * @brief Stores a variable-length big-endian integer.
+ *
+ * Writes the lowest `n` bytes of `v` to the destination in
+ * big-endian order. Higher-order bytes are discarded when
+ * the destination is smaller than the integer.
+ *
+ * @param p Destination buffer.
+ * @param v Integer to store.
+ * @param n Number of bytes to write.
+ *
+ * @pre When `n` is nonzero and within the supported size, `p` must
+ *      reference at least `n` writable bytes.
+ *
+ * @note A zero-length window performs no writes.
+ *       If `n` exceeds `sizeof(EFUInt128)`, the destination is unchanged.
+ */
 static inline void EFEndianStoreWindowBE(UInt8 *p,
                                          EFUInt128 v,
                                          EFSize n)
