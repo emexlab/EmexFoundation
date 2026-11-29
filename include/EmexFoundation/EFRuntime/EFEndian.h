@@ -228,4 +228,37 @@ static inline void EFEndianStoreWindowLE(UInt8 *p,
     }
 }
 
+static inline EFUInt128 EFEndianLoadWindowBE(const UInt8 *p,
+                                             EFSize n)
+{
+    if(n > sizeof(EFUInt128))
+    {
+        return 0;
+    }
+
+    EFUInt128 v = 0;
+
+    for(EFSize i = 0; i < n; i++)
+    {
+        v = (v << 8) | p[i];
+    }
+
+    return v;
+}
+
+static inline void EFEndianStoreWindowBE(UInt8 *p,
+                                         EFUInt128 v,
+                                         EFSize n)
+{
+    if(n > sizeof(EFUInt128))
+    {
+        return;
+    }
+
+    for(EFSize i = 0; i < n; i++)
+    {
+        p[n - i - 1] = (UInt8)(v >> (8 * i));
+    }
+}
+
 #endif /* EFENDIAN_H */
