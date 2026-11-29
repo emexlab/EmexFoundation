@@ -61,7 +61,10 @@
 #define kEFEndianLittle 0
 #define kEFEndianBig    1
 
-#if defined(EF_ENDIAN_HAS_STDBIT_C23)
+#if defined(EF_ENDIAN_HAS_STDBIT_C23) && \
+    defined(__STDC_ENDIAN_NATIVE__) && \
+    defined(__STDC_ENDIAN_LITTLE__) && \
+    defined(__STDC_ENDIAN_BIG__)
 
 #if __STDC_ENDIAN_NATIVE__ == __STDC_ENDIAN_LITTLE__
 #define kEFEndianHost kEFEndianLittle
