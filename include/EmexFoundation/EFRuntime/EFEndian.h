@@ -56,9 +56,10 @@
 
 #endif
 
-#if !defined(EF_ENDIAN_HAS_STDBIT_C2Y)
 #include <string.h>
-#endif
+
+_Static_assert(CHAR_BIT == 8, "EFEndian requires 8-bit bytes");
+_Static_assert(sizeof(EFUInt128) == 16, "EFUInt128 must occupy exactly 128 bits");
 
 /* Byte order */
 
@@ -690,21 +691,23 @@ static inline void EFEndianStoreChunkBE(UInt8 *p,
 /**
  * @brief Loads a variable-length little-endian integer.
  *
- * Interprets the input bytes as a little-endian unsigned integer.
- * Supports windows of up to `sizeof(EFUInt128)` bytes.
+ * Decodes up to sizeof(EFUInt128) bytes as an unsigned integer.
+ *
+ * On little-endian hosts, copies directly into the integer's object
+ * representation. Otherwise, loads and combines 8-, 4-, 2- and
+ * 1-byte chunks.
  *
  * @param p Pointer to the input bytes.
  * @param n Number of bytes to read.
  *
- * @return The decoded integer, or zero when `n` exceeds the supported
+ * @return The decoded integer, or zero when @p n exceeds the supported
  *         window size.
  *
- * @pre When `n` is nonzero and within the supported size, `p` must
- *      reference at least `n` readable bytes.
+ * @pre When @p n is nonzero and valid, @p p must reference at least
+ *      @p n readable bytes.
  *
- * @note A zero-length window returns zero without accessing `p`.
- *       The return value cannot distinguish an invalid length from
- *       a valid window containing only zero bytes.
+ * @note Supports unaligned input buffers.
+ * @note A zero-length window returns zero without accessing @p p.
  */
 static inline EFUInt128 EFEndianLoadWindowLE(const UInt8 *p,
                                              const EFSize n)
@@ -713,6 +716,20 @@ static inline EFUInt128 EFEndianLoadWindowLE(const UInt8 *p,
     {
         return 0;
     }
+
+    if(n == 0)
+    {
+        return 0;
+    }
+
+#if kEFEndianHost == kEFEndianLittle
+
+    EFUInt128 v = 0;
+    memcpy(&v, p, n);
+
+    return v;
+
+#else
 
     EFUInt128 v = 0;
 
@@ -727,24 +744,31 @@ static inline EFUInt128 EFEndianLoadWindowLE(const UInt8 *p,
     }
 
     return v;
+
+#endif
 }
 
 /**
  * @brief Stores a variable-length little-endian integer.
  *
- * Writes the lowest `n` bytes of `v` to the destination in
- * little-endian order. Higher-order bytes are discarded when
- * the destination is smaller than the integer.
+ * Writes the lowest @p n bytes of @p v in little-endian order.
+ *
+ * On little-endian hosts, copies directly from the integer's object
+ * representation. Otherwise, decomposes the value into 8-, 4-, 2-
+ * and 1-byte chunks.
  *
  * @param p Destination buffer.
  * @param v Integer to store.
  * @param n Number of bytes to write.
  *
- * @pre When `n` is nonzero and within the supported size, `p` must
- *      reference at least `n` writable bytes.
+ * @pre When @p n is nonzero and valid, @p p must reference at least
+ *      @p n writable bytes.
  *
+ * @note Supports unaligned output buffers.
+ * @note Higher-order bytes are discarded when @p n is smaller than
+ *       sizeof(EFUInt128).
  * @note A zero-length window performs no writes.
- *       If `n` exceeds `sizeof(EFUInt128)`, the destination is unchanged.
+ * @note Invalid lengths leave the destination unchanged.
  */
 static inline void EFEndianStoreWindowLE(UInt8 *p,
                                          const EFUInt128 v,
@@ -754,6 +778,17 @@ static inline void EFEndianStoreWindowLE(UInt8 *p,
     {
         return;
     }
+
+    if(n == 0)
+    {
+        return;
+    }
+
+#if kEFEndianHost == kEFEndianLittle
+
+    memcpy(p, &v, n);
+
+#else
 
     for(EFSize offset = 0; offset < n;)
     {
@@ -767,26 +802,30 @@ static inline void EFEndianStoreWindowLE(UInt8 *p,
 
         offset += chunk;
     }
+
+#endif
 }
 
 /**
  * @brief Loads a variable-length big-endian integer.
  *
- * Interprets the input bytes as a big-endian unsigned integer.
- * Supports windows of up to `sizeof(EFUInt128)` bytes.
+ * Decodes up to sizeof(EFUInt128) bytes as an unsigned integer.
+ *
+ * On big-endian hosts, copies directly into the least significant
+ * portion of the integer's object representation. Otherwise, loads
+ * and combines 8-, 4-, 2- and 1-byte chunks.
  *
  * @param p Pointer to the input bytes.
  * @param n Number of bytes to read.
  *
- * @return The decoded integer, or zero when `n` exceeds the supported
+ * @return The decoded integer, or zero when @p n exceeds the supported
  *         window size.
  *
- * @pre When `n` is nonzero and within the supported size, `p` must
- *      reference at least `n` readable bytes.
+ * @pre When @p n is nonzero and valid, @p p must reference at least
+ *      @p n readable bytes.
  *
- * @note A zero-length window returns zero without accessing `p`.
- *       The return value cannot distinguish an invalid length from
- *       a valid window containing only zero bytes.
+ * @note Supports unaligned input buffers.
+ * @note A zero-length window returns zero without accessing @p p.
  */
 static inline EFUInt128 EFEndianLoadWindowBE(const UInt8 *p,
                                              const EFSize n)
@@ -795,6 +834,25 @@ static inline EFUInt128 EFEndianLoadWindowBE(const UInt8 *p,
     {
         return 0;
     }
+
+    if(n == 0)
+    {
+        return 0;
+    }
+
+#if kEFEndianHost == kEFEndianBig
+
+    EFUInt128 v = 0;
+
+    memcpy(
+        (unsigned char *)&v + sizeof(v) - n,
+        p,
+        n
+    );
+
+    return v;
+
+#else
 
     EFUInt128 v = 0;
 
@@ -809,24 +867,31 @@ static inline EFUInt128 EFEndianLoadWindowBE(const UInt8 *p,
     }
 
     return v;
+
+#endif
 }
 
 /**
  * @brief Stores a variable-length big-endian integer.
  *
- * Writes the lowest `n` bytes of `v` to the destination in
- * big-endian order. Higher-order bytes are discarded when
- * the destination is smaller than the integer.
+ * Writes the lowest @p n bytes of @p v in big-endian order.
+ *
+ * On big-endian hosts, copies directly from the least significant
+ * portion of the integer's object representation. Otherwise,
+ * decomposes the value into 8-, 4-, 2- and 1-byte chunks.
  *
  * @param p Destination buffer.
  * @param v Integer to store.
  * @param n Number of bytes to write.
  *
- * @pre When `n` is nonzero and within the supported size, `p` must
- *      reference at least `n` writable bytes.
+ * @pre When @p n is nonzero and valid, @p p must reference at least
+ *      @p n writable bytes.
  *
+ * @note Supports unaligned output buffers.
+ * @note Higher-order bytes are discarded when @p n is smaller than
+ *       sizeof(EFUInt128).
  * @note A zero-length window performs no writes.
- *       If `n` exceeds `sizeof(EFUInt128)`, the destination is unchanged.
+ * @note Invalid lengths leave the destination unchanged.
  */
 static inline void EFEndianStoreWindowBE(UInt8 *p,
                                          const EFUInt128 v,
@@ -836,6 +901,21 @@ static inline void EFEndianStoreWindowBE(UInt8 *p,
     {
         return;
     }
+
+    if(n == 0)
+    {
+        return;
+    }
+
+#if kEFEndianHost == kEFEndianBig
+
+    memcpy(
+        p,
+        (const unsigned char *)&v + sizeof(v) - n,
+        n
+    );
+
+#else
 
     for(EFSize offset = 0; offset < n;)
     {
@@ -851,6 +931,8 @@ static inline void EFEndianStoreWindowBE(UInt8 *p,
 
         offset += chunk;
     }
+
+#endif
 }
 
 #undef EF_ENDIAN_HAS_STDBIT_C23
