@@ -56,10 +56,25 @@
 
 #endif
 
+/* Byte order */
+
 #define kEFEndianLittle 0
 #define kEFEndianBig    1
 
 #if defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && defined(__ORDER_BIG_ENDIAN__)
+#if defined(EF_ENDIAN_HAS_STDBIT_C23)
+
+#if __STDC_ENDIAN_NATIVE__ == __STDC_ENDIAN_LITTLE__
+#define kEFEndianHost kEFEndianLittle
+#elif __STDC_ENDIAN_NATIVE__ == __STDC_ENDIAN_BIG__
+#define kEFEndianHost kEFEndianBig
+#else
+#error "Unsupported host byte order"
+#endif
+
+#elif defined(__BYTE_ORDER__) && \
+      defined(__ORDER_LITTLE_ENDIAN__) && \
+      defined(__ORDER_BIG_ENDIAN__)
 
 #if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
 #define kEFEndianHost kEFEndianLittle
