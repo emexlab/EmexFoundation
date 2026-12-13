@@ -52,8 +52,11 @@ typedef struct EFFilePolicy {
     Boolean mustExist;
     Boolean mustBeAFile;
     Boolean createOnOpen;
+    Boolean truncateOnOpen;
+    SInt32 additionalOFlgsOnOpen;
 } EFFilePolicy;
 
+EF_EXTERN EFFilePolicy EFFilePolicyGeneric;
 EF_EXTERN EFFilePolicy EFFilePolicyInData;
 EF_EXTERN EFFilePolicy EFFilePolicyOutData;
 EF_EXTERN EFFilePolicy EFFilePolicyInNoCreate;

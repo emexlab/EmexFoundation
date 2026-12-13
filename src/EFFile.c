@@ -40,11 +40,20 @@
 #include <EmexFoundation/EFFileHandle.h>
 #include <EmexFoundation/EFData.h>
 
+EFFilePolicy EFFilePolicyGeneric = {
+    .neededPermission = kEFFilePolicyPermissionRead | kEFFilePolicyPermissionWrite,
+    .mustExist = false,
+    .mustBeAFile = true,
+    .createOnOpen = true,
+    .truncateOnOpen = false,
+};
+
 EFFilePolicy EFFilePolicyInData = {
     .neededPermission = kEFFilePolicyPermissionRead,
     .mustExist = true,
     .mustBeAFile = true,
     .createOnOpen = false,
+    .truncateOnOpen = false,
 };
 
 EFFilePolicy EFFilePolicyOutData = {
@@ -52,6 +61,7 @@ EFFilePolicy EFFilePolicyOutData = {
     .mustExist = false,
     .mustBeAFile = true,
     .createOnOpen = true,
+    .truncateOnOpen = true,
 };
 
 EFFilePolicy EFFilePolicyInNoCreate = {
@@ -59,6 +69,7 @@ EFFilePolicy EFFilePolicyInNoCreate = {
     .mustExist = false,
     .mustBeAFile = true,
     .createOnOpen = false,
+    .truncateOnOpen = false,
 };
 
 static inline SInt32 __EFFilePolicyToORW(EFFilePolicyPermission p)
@@ -215,7 +226,7 @@ Boolean EFFileOpen(EFFileRef file)
     }
 
     /* initial open */
-    file->fileHandle = EFFileHandleCreateWithURLAndOptions(EFGetAllocator(file), file->url, __EFFilePolicyToORW(file->policy.neededPermission) | (file->policy.createOnOpen ? (O_CREAT | O_TRUNC) : 0), 0755);
+    file->fileHandle = EFFileHandleCreateWithURLAndOptions(EFGetAllocator(file), file->url, __EFFilePolicyToORW(file->policy.neededPermission) | (file->policy.createOnOpen ? O_CREAT : 0) | (file->policy.truncateOnOpen ? O_TRUNC : 0) | file->policy.additionalOFlgsOnOpen, 0755);
     if(file->fileHandle == NULL)
     {
         return false;
